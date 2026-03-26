@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heroes — Dashboard do Mentor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080E1C;
+  --surface: #0F1828;
+  --surface2: #162035;
+  --border: #1E2E4A;
+  --border2: #2A3F63;
+  --accent: #C9A84C;
+  --accent-dim: rgba(201,168,76,0.12);
+  --blue: #1E6FD9;
+  --blue-dim: rgba(30,111,217,0.15);
+  --text: #EEF2F8;
+  --muted: #7A90B0;
+  --muted2: #445570;
+  --green: #2ECC71;
+  --red: #E74C3C;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); background-image: radial-gradient(ellipse at top, #0F1E3A 0%, #080E1C 60%); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 0 0 60px; }
+
+.header { border-bottom: 1px solid var(--border); border-top: 2px solid var(--accent); padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; background: rgba(8,14,28,0.95); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 100; }
+.logo-wrap { display: flex; align-items: center; gap: 12px; }
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 4px; color: #fff; line-height: 1; }
+.logo span { color: var(--accent); font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 3px; display: block; margin-top: 2px; }
+.mentor-badge { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); border: 1px solid var(--accent); padding: 4px 12px; border-radius: 3px; background: var(--accent-dim); letter-spacing: 1px; }
+.refresh-btn { background: none; border: 1px solid var(--border2); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; padding: 6px 14px; border-radius: 3px; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+.refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+.sec-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 32px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--accent); line-height: 1; display: block; }
+.stat-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; display: block; }
+.stat-sub { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.panel-title { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+
+.player-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.player-row:last-child { border-bottom: none; }
+.player-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.player-meta { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+.player-score { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); }
+.today-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; }
+.today-dot.off { background: var(--muted2); }
+
+.leak-item { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.leak-item:last-child { border-bottom: none; }
+.leak-text { font-size: 13px; color: var(--text); flex: 1; padding-right: 12px; line-height: 1.5; }
+.leak-count { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--muted); white-space: nowrap; }
+
+.sessions-table { width: 100%; margin-bottom: 32px; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.tbl td { font-size: 13px; color: var(--text); padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: var(--surface2); }
+.badge { font-family: 'DM Mono', monospace; font-size: 9px; padding: 2px 7px; border-radius: 2px; letter-spacing: 1px; text-transform: uppercase; }
+.badge-pre { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
+.badge-pos { background: var(--blue-dim); color: #7AB4F5; border: 1px solid var(--blue); }
+
+.result-pos { color: var(--green); font-family: 'DM Mono', monospace; font-size: 12px; }
+.result-neg { color: var(--red); font-family: 'DM Mono', monospace; font-size: 12px; }
+.result-neu { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 12px; }
+
+.loading { text-align: center; padding: 60px 20px; }
+.loading-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--muted); letter-spacing: 4px; }
+.loading-sub { font-size: 13px; color: var(--muted2); margin-top: 8px; font-family: 'DM Mono', monospace; }
+
+.empty { text-align: center; padding: 32px; color: var(--muted2); font-size: 13px; font-family: 'DM Mono', monospace; }
+
+.filter-bar { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; padding: 5px 12px; border-radius: 3px; cursor: pointer; letter-spacing: 1px; transition: all 0.15s; }
+.filter-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.filter-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+@media (max-width: 768px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-wrap">
+    <img src="data:image/png;base64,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" style="height:36px;width:auto;" alt="Heroes Logo">
+    <div class="logo">Heroes<span>Mentor Dashboard</span></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <div class="mentor-badge">MENTOR VIEW</div>
+    <button class="refresh-btn" onclick="loadData()">↻ Atualizar</button>
+  </div>
+</div>
+
+<div class="main">
+  <div id="loading" class="loading">
+    <div class="loading-title">Carregando...</div>
+    <div class="loading-sub">Buscando dados da planilha</div>
+  </div>
+
+  <div id="content" style="display:none;">
+
+    <!-- STATS -->
+    <div class="sec-label">Visão Geral</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-num" id="stat-total">0</span>
+        <span class="stat-label">Sessões registradas</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-hoje">0</span>
+        <span class="stat-label">Preencheram hoje</span>
+        <div class="stat-sub" id="stat-hoje-names"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-foco">—</span>
+        <span class="stat-label">Foco médio geral</span>
+        <div class="stat-sub">últimas sessões PRE</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-decisao">—</span>
+        <span class="stat-label">Qualidade média</span>
+        <div class="stat-sub">últimas sessões POS</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- PLAYERS + LEAKS -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-title">Mentorados — Foco Médio</div>
+        <div id="players-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Leaks Mais Recorrentes</div>
+        <div id="leaks-list"></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- SESSION LOG -->
+    <div class="sec-label">Log de Sessões</div>
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-btn active" onclick="filterSessions('todos', this)">Todos</button>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Jogador</th>
+            <th>Tipo</th>
+            <th>Foco / Qualidade</th>
+            <th>Monstro / Resultado</th>
+            <th>Aprendizado</th>
+          </tr>
+        </thead>
+        <tbody id="sessions-body"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx3LbCny5wQ_J6M5-J1EMmhwj5hd83EdWhr6Qv_X5XERxQyKN0AzZ5fxXH8CTuyO58Y/exec';
+
+let allRows = [];
+let currentFilter = 'todos';
+
+async function loadData() {
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('content').style.display = 'none';
+
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=read');
+    const json = await res.json();
+
+    if (json.status !== 'ok') throw new Error(json.message);
+
+    const rows = json.data.filter(r => r[0] && r[0] !== 'Jogador');
+    allRows = rows;
+
+    renderDashboard(rows);
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+  } catch(e) {
+    document.getElementById('loading').innerHTML = `
+      <div class="loading-title">Erro ao carregar</div>
+      <div class="loading-sub">${e.message}</div>
+      <button onclick="loadData()" style="margin-top:16px;background:none;border:1px solid var(--accent);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;padding:8px 16px;border-radius:3px;cursor:pointer;">Tentar novamente</button>
+    `;
+  }
+}
+
+function renderDashboard(rows) {
+  const today = new Date().toLocaleDateString('pt-BR');
+  const preRows = rows.filter(r => r[3] === 'PRE');
+  const posRows = rows.filter(r => r[3] === 'POS');
+  const todayRows = rows.filter(r => r[1] === today);
+
+  // Stats
+  document.getElementById('stat-total').textContent = rows.length;
+
+  const todayPlayers = [...new Set(todayRows.map(r => r[0]))];
+  document.getElementById('stat-hoje').textContent = todayPlayers.length;
+  document.getElementById('stat-hoje-names').textContent = todayPlayers.join(', ') || '—';
+
+  const avgFoco = preRows.length > 0
+    ? (preRows.reduce((s, r) => s + (parseFloat(r[4]) || 0), 0) / preRows.length).toFixed(1)
+    : '—';
+  document.getElementById('stat-foco').textContent = avgFoco;
+
+  const avgDec = posRows.length > 0
+    ? (posRows.reduce((s, r) => s + (parseFloat(r[9]) || 0), 0) / posRows.length).toFixed(1)
+    : '—';
+  document.getElementById('stat-decisao').textContent = avgDec;
+
+  // Players
+  const players = {};
+  preRows.forEach(r => {
+    const name = r[0];
+    if (!players[name]) players[name] = { focos: [], sessions: 0, today: false };
+    if (r[4]) players[name].focos.push(parseFloat(r[4]));
+    players[name].sessions++;
+    if (r[1] === today) players[name].today = true;
+  });
+
+  const playersList = document.getElementById('players-list');
+  const sorted = Object.entries(players).sort((a,b) => {
+    const avgA = a[1].focos.reduce((s,v)=>s+v,0)/a[1].focos.length||0;
+    const avgB = b[1].focos.reduce((s,v)=>s+v,0)/b[1].focos.length||0;
+    return avgB - avgA;
+  });
+
+  if (sorted.length === 0) {
+    playersList.innerHTML = '<div class="empty">Nenhum dado ainda</div>';
+  } else {
+    playersList.innerHTML = sorted.map(([name, data]) => {
+      const avg = data.focos.length > 0
+        ? (data.focos.reduce((s,v)=>s+v,0)/data.focos.length).toFixed(1)
+        : '—';
+      return `
+        <div class="player-row">
+          <div>
+            <div class="player-name"><span class="today-dot ${data.today ? '' : 'off'}"></span>${name}</div>
+            <div class="player-meta">${data.sessions} sessão(ões) • ${data.today ? 'preencheu hoje' : 'não preencheu hoje'}</div>
+          </div>
+          <div class="player-score">${avg}<span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">/10</span></div>
+        </div>`;
+    }).join('');
+  }
+
+  // Leaks
+  const leakMap = {};
+  preRows.forEach(r => {
+    const leak = (r[5] || '').trim();
+    if (!leak) return;
+    const key = leak.toLowerCase().substring(0, 60);
+    if (!leakMap[key]) leakMap[key] = { text: leak, count: 0 };
+    leakMap[key].count++;
+  });
+
+  const leaksSorted = Object.values(leakMap).sort((a,b) => b.count - a.count).slice(0, 6);
+  const leaksList = document.getElementById('leaks-list');
+
+  if (leaksSorted.length === 0) {
+    leaksList.innerHTML = '<div class="empty">Nenhum leak registrado ainda</div>';
+  } else {
+    leaksList.innerHTML = leaksSorted.map(l => `
+      <div class="leak-item">
+        <div class="leak-text">${l.text}</div>
+        <div class="leak-count">${l.count}x</div>
+      </div>`).join('');
+  }
+
+  // Filter buttons
+  const players2 = [...new Set(rows.map(r => r[0]))];
+  const filterBar = document.getElementById('filter-bar');
+  filterBar.innerHTML = `<button class="filter-btn active" onclick="filterSessions('todos', this)">Todos</button>`;
+  players2.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.textContent = p;
+    btn.onclick = function() { filterSessions(p, this); };
+    filterBar.appendChild(btn);
+  });
+
+  renderTable(rows);
+}
+
+function filterSessions(player, btn) {
+  currentFilter = player;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = player === 'todos' ? allRows : allRows.filter(r => r[0] === player);
+  renderTable(filtered);
+}
+
+function renderTable(rows) {
+  const body = document.getElementById('sessions-body');
+  const sorted = [...rows].reverse();
+
+  if (sorted.length === 0) {
+    body.innerHTML = '<tr><td colspan="6" class="empty">Nenhuma sessão encontrada</td></tr>';
+    return;
+  }
+
+  body.innerHTML = sorted.map(r => {
+    const isPre = r[3] === 'PRE';
+    const score = isPre ? r[4] : r[9];
+    const mainText = isPre ? (r[5] || '—') : (r[8] || '—');
+    const learn = isPre ? (r[7] || '—') : (r[11] || '—');
+
+    let resultClass = 'result-neu';
+    if (!isPre && r[8]) {
+      const txt = r[8].toLowerCase();
+      if (txt.includes('+')) resultClass = 'result-pos';
+      else if (txt.includes('-')) resultClass = 'result-neg';
+    }
+
+    return `
+      <tr>
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;">${r[1]}<br>${r[2]}</td>
+        <td style="font-weight:500;">${r[0]}</td>
+        <td><span class="badge ${isPre ? 'badge-pre' : 'badge-pos'}">${r[3]}</span></td>
+        <td style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);">${score || '—'}<span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;">/10</span></td>
+        <td class="${isPre ? '' : resultClass}" style="max-width:220px;">${mainText}</td>
+        <td style="max-width:200px;color:var(--muted);font-size:12px;">${learn}</td>
+      </tr>`;
+  }).join('');
+}
+
+loadData();
+</script>
+</body>
+</html>
